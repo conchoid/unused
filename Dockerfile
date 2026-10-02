@@ -31,6 +31,7 @@ COPY --from=builder /root/.local/bin/unused /usr/local/bin/unused
 
 RUN DEBIAN_FRONTEND=noninteractive apt-get update && apt-get install -y \
                     git \
+                    connect-proxy \
                     exuberant-ctags \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
