@@ -19,10 +19,13 @@ RUN gpg --keyserver hkp://keyserver.ubuntu.com --recv-keys 3F0A04B6 && \
   cd /tmp/the_silver_searcher* && ./configure CFLAGS="-D_GNU_SOURCE -fcommon" && make CFLAGS="-D_GNU_SOURCE -fcommon" && make install && \
   rm -r /tmp/*
 
-COPY . /app
+COPY stack.yaml unused.cabal /app/
 
 WORKDIR /app
-RUN stack upgrade && stack setup --install-ghc && stack install
+RUN stack upgrade && stack setup --install-ghc && stack build --only-dependencies
+
+COPY . /app
+RUN stack install
 
 FROM debian:bookworm-slim
 
