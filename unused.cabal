@@ -62,12 +62,13 @@ library
                      , Unused.CLI.ProgressIndicator.Types
                      , Common
   build-depends:       base >= 4.7 && < 5
+                     , aeson >= 2.0 && < 3
                      , process
                      , containers
                      , filepath
                      , directory
                      , regex-tdfa
-                     , terminal-progress-bar >= 0.1.1.1 && < 0.1.2
+                     , terminal-progress-bar >= 0.4.2 && < 0.5
                      , ansi-terminal
                      , unix
                      , parallel-io
@@ -79,7 +80,7 @@ library
                      , vector
                      , mtl
                      , transformers
-                     , megaparsec >= 7.0.5 && < 8
+                     , megaparsec >= 9.0 && < 10
                      , inflections >= 0.4.0.3 && < 0.5
                      , file-embed
   ghc-options:         -Wall

@@ -24,7 +24,7 @@ progressWithIndicator :: Monoid b => (a -> IO b) -> I.ProgressIndicator -> [a] -
 progressWithIndicator f i terms = do
     I.printPrefix i
     (tid, indicator) <- I.start i $ length terms
-    installChildInterruptHandler tid
+    maybe (return ()) installChildInterruptHandler tid
     mconcat <$> PIO.parallel (ioOps indicator) <* I.stop indicator
   where
     ioOps i' = map (\t -> f t <* I.increment i') terms

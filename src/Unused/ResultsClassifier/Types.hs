@@ -11,7 +11,8 @@ module Unused.ResultsClassifier.Types
 
 import qualified Control.Applicative as A
 import qualified Control.Monad as M
-import qualified Data.HashMap.Strict as HM
+import qualified Data.Aeson.Key as K
+import qualified Data.Aeson.KeyMap as KM
 import qualified Data.List as L
 import           Data.Text (Text)
 import qualified Data.Text as T
@@ -115,7 +116,7 @@ validateLowLikelihoodKeys o ms =
         else fail $ "The following keys are unsupported: " ++ L.intercalate ", " (T.unpack <$> unsupportedKeys)
   where
     fullOverlap = null unsupportedKeys
-    unsupportedKeys = HM.keys o L.\\ lowLikelihoodMatchKeys
+    unsupportedKeys = (K.toText <$> KM.keys o) L.\\ lowLikelihoodMatchKeys
 
 parseMatchers :: Y.Object -> Y.Parser [Matcher]
 parseMatchers o =
@@ -128,12 +129,12 @@ buildMatcherList :: FromJSON a => Y.Object -> MatchHandler a -> Y.Parser [Matche
 buildMatcherList o mh =
     sequenceA $ matcherParserForKey <$> keysToParse
   where
-    matcherParserForKey k = extractMatcher (mhKeyToMatcher mh k) $ mKey k
+    matcherParserForKey k = extractMatcher (mhKeyToMatcher mh k) $ mKey (K.fromText k)
     keysToParse = positionKeysforMatcher o (mhKeys mh)
     mKey = (.:?) o
 
 positionKeysforMatcher :: Y.Object -> [String] -> [T.Text]
-positionKeysforMatcher o ls = L.intersect (T.pack <$> ls) $ HM.keys o
+positionKeysforMatcher o ls = L.intersect (T.pack <$> ls) $ K.toText <$> KM.keys o
 
 extractMatcher :: Either T.Text (a -> Matcher) -> Y.Parser (Maybe a) -> Y.Parser Matcher
 extractMatcher e p = either displayFailure (convertFoundObjectToMatcher p) e
