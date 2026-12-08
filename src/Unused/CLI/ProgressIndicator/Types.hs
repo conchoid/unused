@@ -12,5 +12,5 @@ data ProgressIndicator
               , sDelay :: Int
               , sColors :: [ANSI.Color]
               , sThreadId :: Maybe CC.ThreadId }
-    | ProgressBar { pbProgressRef :: Maybe PB.ProgressRef
+    | ProgressBar { pbProgressRef :: Maybe (PB.ProgressBar ())
                   , pbThreadId :: Maybe CC.ThreadId }

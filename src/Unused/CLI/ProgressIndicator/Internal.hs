@@ -1,3 +1,5 @@
+{-# LANGUAGE OverloadedStrings #-}
+
 module Unused.CLI.ProgressIndicator.Internal
     ( start
     , stop
@@ -8,16 +10,17 @@ module Unused.CLI.ProgressIndicator.Internal
 import qualified Control.Concurrent as CC
 import qualified Control.Monad as M
 import qualified System.ProgressBar as PB
+import qualified Data.Text.Lazy as TL
 import Unused.CLI.ProgressIndicator.Types (ProgressIndicator(..))
 import Unused.CLI.Util
 
-start :: ProgressIndicator -> Int -> IO (CC.ThreadId, ProgressIndicator)
+start :: ProgressIndicator -> Int -> IO (Maybe CC.ThreadId, ProgressIndicator)
 start s@Spinner {} _ = do
     tid <- CC.forkIO $ runSpinner 0 s
-    return (tid, s {sThreadId = Just tid})
+    return (Just tid, s {sThreadId = Just tid})
 start ProgressBar {} i = do
-    (ref, tid) <- buildProgressBar $ toInteger i
-    return (tid, ProgressBar (Just ref) (Just tid))
+    ref <- buildProgressBar i
+    return (Nothing, ProgressBar (Just ref) Nothing)
 
 stop :: ProgressIndicator -> IO ()
 stop ProgressBar {pbThreadId = Just tid} = CC.killThread tid
@@ -46,8 +49,11 @@ runSpinner i s@Spinner {sDelay = delay, sSnapshots = snapshots, sColors = colors
     snapshotLength = length'
 runSpinner _ _ = return ()
 
-buildProgressBar :: Integer -> IO (PB.ProgressRef, CC.ThreadId)
-buildProgressBar = PB.startProgress (PB.msg message) PB.percentage progressBarWidth
+buildProgressBar :: Int -> IO (PB.ProgressBar ())
+buildProgressBar total = PB.newProgressBar style 10 (PB.Progress 0 total ())
   where
-    message = "Working"
-    progressBarWidth = 60
+    style = PB.defStyle
+        { PB.stylePrefix = PB.msg (TL.pack "Working")
+        , PB.stylePostfix = PB.percentage
+        , PB.styleWidth = PB.ConstantWidth 60
+        }
